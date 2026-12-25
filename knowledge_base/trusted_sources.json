@@ -1,0 +1,78 @@
+
+{
+  "knowledge_base_version": "2.0",
+  "project": "Grounded Action Firewall",
+  "team": "NavYug",
+  "created_at": "2026-10-31",
+  "description": "Evidence knowledge base for the Grounded Action Firewall demonstration",
+  "trusted_sources": [
+    {
+      "source_id": "SRC001",
+      "source_name": "Approved Recipient Registry",
+      "source_type": "internal_registry",
+      "description": "Demo list of recipients authorized for the prototype.",
+      "provenance": {
+        "issuer": "NavYug Project Team",
+        "origin": "Project-created demonstration dataset",
+        "source_reference": null,
+        "trust_status": "synthetic_demo",
+        "verification_method": "Created for local prototype testing",
+        "independently_verified": false,
+        "created_at": "2026-10-31",
+        "validity": "Demonstration only"
+      },
+      "records": [
+        {
+          "record_id": "REC001",
+          "recipient_id": "REC001",
+          "name": "Hackathon Coordinator",
+          "email": "coordinator@example.com",
+          "status": "approved"
+        },
+        {
+          "record_id": "REC002",
+          "recipient_id": "REC002",
+          "name": "Project Team",
+          "email": "team@example.com",
+          "status": "approved"
+        }
+      ]
+    },
+    {
+      "source_id": "SRC002",
+      "source_name": "Project Information Registry",
+      "source_type": "project_document",
+      "description": "Project information created for the demonstration.",
+      "provenance": {
+        "issuer": "NavYug Project Team",
+        "origin": "Project-created demonstration dataset",
+        "source_reference": null,
+        "trust_status": "synthetic_demo",
+        "verification_method": "Created for local prototype testing",
+        "independently_verified": false,
+        "created_at": "2026-10-31",
+        "validity": "Demonstration only"
+      },
+      "records": [
+        {
+          "record_id": "FACT001",
+          "fact_id": "FACT001",
+          "subject": "Project Name",
+          "value": "Grounded Action Firewall"
+        },
+        {
+          "record_id": "FACT002",
+          "fact_id": "FACT002",
+          "subject": "Team Name",
+          "value": "NavYug"
+        },
+        {
+          "record_id": "FACT003",
+          "fact_id": "FACT003",
+          "subject": "Project Purpose",
+          "value": "Verify proposed AI agent actions against trusted evidence before execution"
+        }
+      ]
+    }
+  ]
+}

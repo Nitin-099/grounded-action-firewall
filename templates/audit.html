@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Explorer | Grounded Action Firewall</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 24px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            padding: 20px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: normal;
+            margin: 0 0 13px;
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            color: #86efac;
+        }
+
+        .failure {
+            color: #fca5a5;
+        }
+
+        .warning {
+            color: #fcd34d;
+        }
+
+        .section {
+            margin-top: 28px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .verification {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .verification p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .event {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            padding: 20px;
+            margin-bottom: 14px;
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .event-header h3 {
+            margin: 0;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .sequence {
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .event-meta {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 13px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .details {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .details h4 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #cbd5e1;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .hash {
+            color: #64748b;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .empty {
+            padding: 30px;
+            text-align: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            color: #94a3b8;
+        }
+
+        .footer {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Grounded Action Firewall</h2>
+    <a href="/">Back to Dashboard</a>
+</header>
+
+<main>
+
+    <h1>Audit Explorer</h1>
+
+    <p class="subtitle">
+        Inspect recorded security events and verify audit integrity.
+    </p>
+
+    <section class="grid">
+
+        <article class="card">
+            <h3>Total Audit Events</h3>
+            <div class="value">{{ total_events }}</div>
+        </article>
+
+        <article class="card">
+            <h3>Hash-Chain Integrity</h3>
+
+            {% if audit_result.valid %}
+                <div class="value success">VERIFIED</div>
+            {% else %}
+                <div class="value failure">FAILED</div>
+            {% endif %}
+        </article>
+
+        <article class="card">
+            <h3>Events Verified</h3>
+            <div class="value">
+                {{ audit_result.checked_events }}
+            </div>
+        </article>
+
+        <article class="card">
+            <h3>Signed Checkpoints</h3>
+
+            {% if checkpoint_configured %}
+                {% if checkpoint_result.valid %}
+                    <div class="value success">
+                        {{ checkpoint_result.checked_checkpoints }}
+                    </div>
+                {% else %}
+                    <div class="value failure">FAILED</div>
+                {% endif %}
+            {% else %}
+                <div class="value warning">NOT CONFIGURED</div>
+            {% endif %}
+        </article>
+
+    </section>
+
+    <section class="section">
+
+        <h2>Integrity Verification</h2>
+
+        <div class="verification">
+
+            <h3>Hash-Chain Verification</h3>
+
+            {% if audit_result.valid %}
+                <p class="success">
+                    ✓ {{ audit_result.reason }}
+                </p>
+            {% else %}
+                <p class="failure">
+                    ✕ {{ audit_result.reason }}
+                </p>
+
+                <p>
+                    First invalid sequence:
+                    {{ audit_result.first_invalid_sequence }}
+                </p>
+            {% endif %}
+
+            <p>
+                Events checked:
+                {{ audit_result.checked_events }}
+            </p>
+
+        </div>
+
+        <div class="verification">
+
+            <h3>Digital Checkpoint Verification</h3>
+
+            {% if not checkpoint_configured %}
+
+                <p class="warning">
+                    {{ checkpoint_result.reason }}
+                </p>
+
+            {% elif checkpoint_result.valid %}
+
+                <p class="success">
+                    ✓ {{ checkpoint_result.reason }}
+                </p>
+
+                <p>
+                    Checkpoints verified:
+                    {{ checkpoint_result.checked_checkpoints }}
+                </p>
+
+                <p>
+                    Latest checkpoint sequence:
+                    {{ checkpoint_result.latest_checkpoint_sequence }}
+                </p>
+
+                {% if checkpoint_result.checkpoint_due %}
+                    <p class="warning">
+                        A new signed checkpoint is due.
+                    </p>
+                {% endif %}
+
+            {% else %}
+
+                <p class="failure">
+                    ✕ {{ checkpoint_result.reason }}
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <h2>Audit Event History</h2>
+
+        <p class="subtitle">
+            Showing the latest {{ events | length }} events,
+            ordered from oldest to newest.
+        </p>
+
+        {% if events %}
+
+            {% for event in events %}
+
+                <article class="event">
+
+                    <div class="event-header">
+                        <h3>{{ event.event_type }}</h3>
+
+                        <span class="sequence">
+                            Sequence #{{ event.sequence }}
+                        </span>
+                    </div>
+
+                    <div class="event-meta">
+
+                        <strong>Timestamp:</strong>
+                        {{ event.timestamp }}<br>
+
+                        <strong>Actor:</strong>
+                        {{ event.actor_id }}<br>
+
+                        <strong>Event ID:</strong>
+                        {{ event.event_id }}
+
+                    </div>
+
+                    <div class="details">
+
+                        <h4>Event Details</h4>
+
+                        <pre>{{ event.details | tojson(indent=2) }}</pre>
+
+                    </div>
+
+                    <div class="hash">
+                        <strong>Previous Hash:</strong><br>
+                        {{ event.previous_hash }}<br><br>
+
+                        <strong>Event Hash:</strong><br>
+                        {{ event.event_hash }}
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No Audit Events</h3>
+                <p>No security events have been recorded yet.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <p class="footer">
+        Audit records are displayed in read-only mode.
+        Hash verification checks the event chain.
+        Signed checkpoints provide an additional integrity check
+        when configured.
+    </p>
+
+</main>
+
+</body>
+</html>

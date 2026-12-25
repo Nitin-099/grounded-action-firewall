@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Grounded Action Firewall</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .user-info {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .welcome { margin-bottom: 30px; }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p { color: #94a3b8; }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #164e35;
+            color: #86efac;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            padding: 24px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+        }
+
+        .card .icon { font-size: 26px; }
+
+        .card h3 { margin: 16px 0 8px; }
+
+        .card p {
+            min-height: 42px;
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 12px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .card a:hover { text-decoration: underline; }
+
+        .notice {
+            margin-top: 28px;
+            padding: 18px;
+            background: #172554;
+            border: 1px solid #1e40af;
+            border-radius: 10px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .logout {
+            padding: 9px 14px;
+            border: 1px solid #64748b;
+            border-radius: 6px;
+            color: white;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .logout:hover { background: #334155; }
+
+        @media (max-width: 600px) {
+            header {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🛡️ Grounded Action Firewall</h2>
+
+    <div>
+        <span class="user-info">
+            {{ operator.username }} · {{ operator.role }}
+        </span>
+
+        <form action="/logout" method="post" style="display:inline;">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ request.app.state.web_sessions[request.session.web_session_id].csrf_token }}"
+            >
+            <button class="logout" type="submit">Logout</button>
+        </form>
+    </div>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>Security Dashboard</h1>
+        <p>Monitor and control evidence-grounded agent actions.</p>
+        <span class="status">● Authentication active</span>
+    </section>
+
+    <section class="grid">
+
+        <article class="card">
+            <div class="icon">⚡</div>
+            <h3>Action Simulator</h3>
+            <p>Submit proposed email actions for evidence-based verification.</p>
+            <a href="/actions">Open Simulator →</a>
+        </article>
+
+        <article class="card">
+            <div class="icon">📋</div>
+            <h3>Approval Center</h3>
+            <p>Inspect pending requests and approve or reject actions with a reason.</p>
+            <a href="/approvals">Open Approval Center →</a>
+        </article>
+
+        <article class="card">
+            <div class="icon">🔍</div>
+            <h3>Audit Explorer</h3>
+            <p>Inspect security events, verify hash chains and check signed audit checkpoints.</p>
+            <a href="/audit">Explore Audit Logs →</a>
+        </article>
+
+        <article class="card">
+            <div class="icon">🔒</div>
+            <h3>Security Settings</h3>
+            <p>View authentication, permissions and security configuration.</p>
+            <a href="/security">View Settings →</a>
+        </article>
+
+    </section>
+
+    <section class="notice">
+        <strong>Simulation-only environment</strong><br>
+        Every proposed action is evaluated by the firewall.
+        No real emails are sent and no external action is executed.
+    </section>
+
+</main>
+
+</body>
+</html>

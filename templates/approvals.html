@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval Center | Grounded Action Firewall</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h2 { margin: 0; font-size: 20px; }
+
+        header a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 24px;
+        }
+
+        h1 { margin-bottom: 8px; }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 28px;
+        }
+
+        .notice, .message, .error, .result {
+            padding: 16px 18px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .notice {
+            background: #172554;
+            border: 1px solid #1e40af;
+            color: #bfdbfe;
+        }
+
+        .message {
+            background: #14532d;
+            border: 1px solid #166534;
+            color: #bbf7d0;
+        }
+
+        .error {
+            background: #450a0a;
+            border: 1px solid #991b1b;
+            color: #fecaca;
+        }
+
+        .result {
+            background: #172554;
+            border: 1px solid #2563eb;
+            padding: 22px;
+        }
+
+        .result h2 {
+            margin-top: 0;
+            color: #bfdbfe;
+        }
+
+        .result p {
+            margin: 12px 0;
+        }
+
+        .success-status {
+            color: #86efac;
+            font-weight: bold;
+        }
+
+        .request {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .request h3 {
+            margin: 0;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            background: #78350f;
+            color: #fde68a;
+            border-radius: 20px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .metadata {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 16px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .action-details {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .action-details h4 { margin-top: 0; }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 75px;
+            resize: vertical;
+            padding: 11px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 13px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 17px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .approve {
+            background: #16a34a;
+            color: white;
+        }
+
+        .reject {
+            background: #dc2626;
+            color: white;
+        }
+
+        button:hover { opacity: 0.85; }
+
+        .empty {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 35px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .footer {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Grounded Action Firewall</h2>
+    <a href="/">Back to Dashboard</a>
+</header>
+
+<main>
+
+    <h1>Approval Center</h1>
+
+    <p class="subtitle">
+        Review proposed actions before they can receive authorization.
+    </p>
+
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+        <section class="result">
+            <h2>Firewall Execution Result</h2>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="success-status">
+                    {{ result.status }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Decision:</strong>
+                {{ result.decision }}
+            </p>
+
+            <p>
+                <strong>Execution mode:</strong>
+                {{ result.execution_mode }}
+            </p>
+
+            {% if result.message %}
+                <p>{{ result.message }}</p>
+            {% endif %}
+
+            {% if result.reason %}
+                <p><strong>Reason:</strong> {{ result.reason }}</p>
+            {% endif %}
+
+            <p>
+                <strong>Important:</strong>
+                This is a simulated result. No real email was sent.
+            </p>
+        </section>
+    {% endif %}
+
+    <div class="notice">
+        <strong>Human review required.</strong>
+        Inspect each proposed action before approving or rejecting it.
+        Approval does not send an email. Subsequent execution remains
+        simulation-only.
+    </div>
+
+    {% if pending_requests %}
+
+        {% for item in pending_requests %}
+
+            <article class="request">
+
+                <div class="request-header">
+                    <h3>Request {{ item.approval_id }}</h3>
+                    <span class="status">{{ item.status }}</span>
+                </div>
+
+                <div class="metadata">
+                    <strong>Requested:</strong>
+                    {{ item.requested_at | int }}<br>
+
+                    <strong>Expires:</strong>
+                    {{ item.expires_at | int }}<br>
+
+                    <strong>Policy version:</strong>
+                    {{ item.policy_version }}<br>
+
+                    <strong>Knowledge-base digest:</strong>
+                    {{ item.knowledge_base_digest }}<br>
+
+                    <strong>Action digest:</strong>
+                    {{ item.action_digest }}
+                </div>
+
+                <div class="action-details">
+                    <h4>Proposed Action</h4>
+
+                    {% if item.action_available %}
+                        <pre>{{ item.action | tojson(indent=2) }}</pre>
+                    {% else %}
+                        <p>
+                            Original action unavailable because this
+                            request predates action storage. It cannot
+                            be safely approved through this page.
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if item.action_available %}
+
+                    <form
+                        action="/approvals/{{ item.approval_id }}/approve"
+                        method="post"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token }}"
+                        >
+
+                        <label>Approval reason</label>
+
+                        <textarea
+                            name="reason"
+                            placeholder="Explain why this action is approved..."
+                            required
+                        ></textarea>
+
+                        <div class="actions">
+                            <button class="approve" type="submit">
+                                Approve & Simulate
+                            </button>
+                        </div>
+                    </form>
+
+                {% endif %}
+
+                <form
+                    action="/approvals/{{ item.approval_id }}/reject"
+                    method="post"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token }}"
+                    >
+
+                    <label>Rejection reason</label>
+
+                    <textarea
+                        name="reason"
+                        placeholder="Explain why this action is rejected..."
+                        required
+                    ></textarea>
+
+                    <div class="actions">
+                        <button class="reject" type="submit">
+                            Reject Request
+                        </button>
+                    </div>
+                </form>
+
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Pending Approvals</h3>
+            <p>There are currently no active requests awaiting review.</p>
+        </div>
+
+    {% endif %}
+
+    <p class="footer">
+        Access is restricted to authenticated administrators and reviewers.
+        Authorization tokens are kept server-side and are never displayed.
+    </p>
+
+</main>
+
+</body>
+</html>

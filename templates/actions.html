@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Simulator | Grounded Action Firewall</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        a { color: #60a5fa; text-decoration: none; }
+
+        h1 { margin-bottom: 8px; }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .panel {
+            padding: 28px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 13px 20px;
+            background: #2563eb;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        .result {
+            padding: 18px;
+            border-radius: 8px;
+            background: #172554;
+            border: 1px solid #1e40af;
+            overflow-wrap: anywhere;
+        }
+
+        .result h2 { margin-top: 0; }
+
+        .error {
+            padding: 15px;
+            background: #451a1a;
+            color: #fecaca;
+            border-radius: 8px;
+        }
+
+        .notice {
+            color: #fcd34d;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .back { display: inline-block; margin-bottom: 25px; }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>⚡ Action Simulator</h1>
+
+    <p class="subtitle">
+        Submit a proposed email action and let the firewall
+        verify it against the trusted evidence registry.
+    </p>
+
+    <section class="panel">
+        <h2>Proposed Email Action</h2>
+
+        <form action="/actions" method="post">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <label for="recipient">Recipient Email</label>
+            <input
+                id="recipient"
+                name="recipient"
+                type="email"
+                maxlength="254"
+                placeholder="coordinator@example.com"
+                required
+            >
+
+            <label for="project_name">Project Name Claim</label>
+            <input
+                id="project_name"
+                name="project_name"
+                type="text"
+                maxlength="200"
+                placeholder="Enter a project name"
+            >
+
+            <label for="team_name">Team Name Claim</label>
+            <input
+                id="team_name"
+                name="team_name"
+                type="text"
+                maxlength="200"
+                placeholder="Enter a team name"
+            >
+
+            <button type="submit">Evaluate Proposed Action</button>
+        </form>
+    </section>
+
+    {% if result %}
+    <section class="panel">
+        <div class="result">
+            <h2>Firewall Response</h2>
+
+            <p>
+                <strong>Status:</strong>
+                {{ result.get("status", "Processed") }}
+            </p>
+
+            {% if result.get("decision") %}
+            <p>
+                <strong>Decision:</strong>
+                {{ result.get("decision") }}
+            </p>
+            {% endif %}
+
+            {% if result.get("approval_id") %}
+            <p>
+                <strong>Approval ID:</strong>
+                {{ result.get("approval_id") }}
+            </p>
+            {% endif %}
+
+            <p>
+                <strong>Execution mode:</strong>
+                SIMULATION_ONLY
+            </p>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if error %}
+    <section class="panel">
+        <div class="error">{{ error }}</div>
+    </section>
+    {% endif %}
+
+    <p class="notice">
+        Simulation environment: no real email is sent.
+        All proposed actions are processed through the firewall.
+    </p>
+
+</main>
+</body>
+</html>
